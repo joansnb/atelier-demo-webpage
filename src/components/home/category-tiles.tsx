@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { PhotoFill } from "@/components/photo-fill";
-import { categories } from "@/lib/sample-data";
+import { getCategoryTiles } from "@/lib/catalog";
 
-export function CategoryTiles() {
+export async function CategoryTiles() {
+  const categories = await getCategoryTiles();
+
   return (
     <section aria-labelledby="categories-title" className="py-16 lg:py-24">
       <h2 id="categories-title" className="section-title px-gutter text-center">
         Shop by category
       </h2>
       <ul className="mt-8 grid grid-cols-2 gap-px lg:mt-12 lg:grid-cols-4">
-        {categories.map(({ name, href, photo }) => (
-          <li key={href}>
-            <Link href={href} prefetch={false} className="group block">
+        {categories.map(({ slug, name, photo }) => (
+          <li key={slug}>
+            <Link href={`/collections/${slug}`} prefetch={false} className="group block">
               <div className="relative aspect-square overflow-hidden bg-surface">
                 <PhotoFill
                   photo={photo}

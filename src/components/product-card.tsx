@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { PhotoFill } from "@/components/photo-fill";
+import type { Product } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
-import type { Product } from "@/lib/sample-data";
 
 const sizes = "(min-width: 1024px) 25vw, 50vw";
 
 export function ProductCard({ product }: { product: Product }) {
-  const { slug, name, detail, price, label, photo, alternate } = product;
+  const { slug, name, detail, priceCents, stock, photos } = product;
+  const [photo, alternate] = photos;
+  const label = stock === 0 ? "Sold out" : product.label;
 
   return (
-    <Link href={`/products/${slug}`} prefetch={false} className="group block">
+    <Link href={`/products/${slug}`} className="group block">
       <div className="relative aspect-3/4 overflow-hidden bg-surface">
         <PhotoFill photo={photo} sizes={sizes} />
         {alternate && (
           <PhotoFill
-            photo={alternate}
+            photo={{ ...alternate, alt: "" }}
             sizes={sizes}
             className="object-cover opacity-0 transition-opacity duration-500 group-focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
           />
@@ -30,7 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
           {name}
         </h3>
         <p className="text-muted">{detail}</p>
-        <p className="mt-2 font-medium">{formatPrice(price)}</p>
+        <p className="mt-2 font-medium">{formatPrice(priceCents)}</p>
       </div>
     </Link>
   );

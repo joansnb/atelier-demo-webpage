@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { newArrivals } from "@/lib/sample-data";
-import { ProductCard } from "./product-card";
+import { ProductCard } from "@/components/product-card";
+import { getNewArrivals } from "@/lib/catalog";
 
-export function NewArrivals() {
+export async function NewArrivals() {
+  const newArrivals = await getNewArrivals();
+
   return (
     <section aria-labelledby="new-arrivals-title" className="pt-16 lg:pt-24">
       <div className="flex items-baseline justify-between gap-6 px-gutter">

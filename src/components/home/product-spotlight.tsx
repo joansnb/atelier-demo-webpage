@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { PhotoFill } from "@/components/photo-fill";
+import { getProduct } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
-import { spotlight } from "@/lib/sample-data";
+import { spotlightSlug } from "@/lib/sample-data";
 
-export function ProductSpotlight() {
+export async function ProductSpotlight() {
+  const spotlight = await getProduct(spotlightSlug);
+  if (!spotlight) return null;
+
   return (
     <section
       aria-labelledby="spotlight-title"
@@ -11,7 +15,7 @@ export function ProductSpotlight() {
     >
       <div className="relative aspect-4/5 md:aspect-auto md:min-h-[44rem]">
         <PhotoFill
-          photo={spotlight.photo}
+          photo={spotlight.photos[0]}
           sizes="(min-width: 768px) 50vw, 100vw"
         />
       </div>
@@ -20,7 +24,7 @@ export function ProductSpotlight() {
           {spotlight.name}
         </h2>
         <p className="mt-2 text-base font-medium">
-          {formatPrice(spotlight.price)}
+          {formatPrice(spotlight.priceCents)}
         </p>
         <p className="mt-6 max-w-md text-base leading-relaxed">
           {spotlight.description}
@@ -34,7 +38,6 @@ export function ProductSpotlight() {
         </ul>
         <Link
           href={`/products/${spotlight.slug}`}
-          prefetch={false}
           className="button button-black mt-10 w-full max-w-md"
         >
           View the tote

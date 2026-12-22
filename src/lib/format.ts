@@ -1,7 +1,8 @@
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  maximumFractionDigits: 0,
+  // $1,290 rather than $1,290.00, but still $1,290.50.
+  trailingZeroDisplay: "stripIfInteger",
 });
 
-export const formatPrice = (dollars: number) => usd.format(dollars);
+export const formatPrice = (cents: number) => usd.format(cents / 100);

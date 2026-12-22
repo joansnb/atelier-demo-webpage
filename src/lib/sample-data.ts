@@ -1,5 +1,6 @@
-// Placeholder storefront content. Names, prices and copy are invented, and the
-// photos are from Unsplash. Replace with real catalog data when it exists.
+// Placeholder navigation and editorial content. Copy is invented and the photos
+// are from Unsplash. Products and categories live in the database: see
+// src/lib/catalog.ts for reads and src/db/seed.ts for the sample catalog.
 
 export type Photo = {
   src: string;
@@ -7,20 +8,6 @@ export type Photo = {
   /** CSS object-position, for when the default centered crop cuts the subject. */
   position?: string;
 };
-
-export type Product = {
-  slug: string;
-  name: string;
-  detail: string;
-  /** Whole US dollars. */
-  price: number;
-  label?: string;
-  photo: Photo;
-  /** Second view of the same product, shown on hover. */
-  alternate?: Photo;
-};
-
-export type Category = { name: string; href: string; photo: Photo };
 
 export type Collection = {
   name: string;
@@ -36,7 +23,7 @@ export type Service = {
   photo: Photo;
 };
 
-const unsplash = (id: string, width = 1200) =>
+export const unsplash = (id: string, width = 2000) =>
   `https://images.unsplash.com/photo-${id}?w=${width}&q=80&auto=format`;
 
 export const navigation = [
@@ -48,7 +35,7 @@ export const navigation = [
   { label: "Shoes", href: "/collections/shoes" },
   { label: "Jewelry", href: "/collections/jewelry" },
   { label: "Eyewear", href: "/collections/eyewear" },
-];
+] as const;
 
 export const hero = {
   title: "The Camel Jacket",
@@ -59,41 +46,6 @@ export const hero = {
     position: "50% 0%",
   } satisfies Photo,
 };
-
-export const categories: Category[] = [
-  {
-    name: "Bags",
-    href: "/collections/bags",
-    photo: {
-      src: unsplash("1691480150204-66dd1eb77391", 900),
-      alt: "Tan leather top-handle bag",
-    },
-  },
-  {
-    name: "Shoes",
-    href: "/collections/shoes",
-    photo: {
-      src: unsplash("1789110519431-0a9bf0af5074", 900),
-      alt: "Black patent slingback with a rounded heel",
-    },
-  },
-  {
-    name: "Jewelry",
-    href: "/collections/jewelry",
-    photo: {
-      src: unsplash("1682823544433-aae34df4e3da", 900),
-      alt: "Gold necklaces, rings and earrings displayed on pale stone",
-    },
-  },
-  {
-    name: "Eyewear",
-    href: "/collections/eyewear",
-    photo: {
-      src: unsplash("1766998224439-9f048ed4d687", 900),
-      alt: "Black acetate glasses with patterned arms",
-    },
-  },
-];
 
 export const collections: Collection[] = [
   {
@@ -118,107 +70,6 @@ export const collections: Collection[] = [
   },
 ];
 
-export const newArrivals: Product[] = [
-  {
-    slug: "leather-trench-coat",
-    name: "Leather trench coat",
-    detail: "Black",
-    price: 2450,
-    label: "New",
-    photo: {
-      src: unsplash("1779153249388-5b80de105ec7"),
-      alt: "Black leather trench coat with a raised collar",
-      position: "50% 20%",
-    },
-    alternate: {
-      src: unsplash("1779153249431-f740efb53c0b"),
-      alt: "",
-    },
-  },
-  {
-    slug: "embossed-top-handle-bag",
-    name: "Embossed top-handle bag",
-    detail: "Saffron",
-    price: 1290,
-    photo: {
-      src: unsplash("1640901556395-f0e709c33494"),
-      alt: "Yellow embossed leather bag with a single top handle",
-    },
-    alternate: {
-      src: unsplash("1640901555365-cbbb76b0009b"),
-      alt: "",
-      position: "75% 50%",
-    },
-  },
-  {
-    slug: "slouch-leather-boot",
-    name: "Slouch leather boot",
-    detail: "Black",
-    price: 980,
-    photo: {
-      src: unsplash("1763661300203-aa3e2702f510"),
-      alt: "Pair of black leather boots with a folded shaft",
-    },
-  },
-  {
-    slug: "wool-field-jacket",
-    name: "Wool field jacket",
-    detail: "Charcoal",
-    price: 1650,
-    photo: {
-      src: unsplash("1645561305577-4cb5be67a40a"),
-      alt: "Oversized charcoal wool jacket with chest pockets",
-    },
-    alternate: {
-      src: unsplash("1645561305502-63a9ba09ab09"),
-      alt: "",
-      position: "55% 50%",
-    },
-  },
-  {
-    slug: "structured-shoulder-bag",
-    name: "Structured shoulder bag",
-    detail: "Taupe",
-    price: 1120,
-    photo: {
-      src: unsplash("1665832102316-9fd8e8f77c88"),
-      alt: "Taupe leather shoulder bag worn with a cream jacket",
-      position: "50% 70%",
-    },
-  },
-  {
-    slug: "open-knit-mohair-sweater",
-    name: "Open-knit mohair sweater",
-    detail: "Ivory",
-    price: 690,
-    photo: {
-      src: unsplash("1773747310674-b42a55d72003"),
-      alt: "Ivory open-knit sweater on a hanger",
-    },
-  },
-  {
-    slug: "burnished-chelsea-boot",
-    name: "Burnished Chelsea boot",
-    detail: "Dark brown",
-    price: 890,
-    photo: {
-      src: unsplash("1777987601677-3059be0e1388"),
-      alt: "Pair of polished dark brown Chelsea boots",
-    },
-  },
-  {
-    slug: "sculpted-hoop-earrings",
-    name: "Sculpted hoop earrings",
-    detail: "Gold tone",
-    price: 340,
-    photo: {
-      src: unsplash("1655255114527-d0a834d9a774"),
-      alt: "Rounded gold-tone hoop earrings beside a fine chain",
-      position: "30% 0%",
-    },
-  },
-];
-
 export const campaign = {
   title: "Shape and Shadow",
   description: "A study in volume, cut entirely in black.",
@@ -230,19 +81,8 @@ export const campaign = {
   } satisfies Photo,
 };
 
-export const spotlight = {
-  slug: "pleated-tote",
-  name: "The Pleated Tote",
-  price: 1380,
-  description:
-    "Folded panels give this soft tote its shape. It holds a laptop, a scarf and the rest of your day, and still sits neatly at your side.",
-  details: ["Two top handles", "Fits a 13-inch laptop", "Available in black"],
-  photo: {
-    src: unsplash("1628149453636-23e882b3c1fc", 1800),
-    alt: "Hand holding a soft black tote with vertical pleats",
-    position: "50% 60%",
-  } satisfies Photo,
-};
+/** Product featured near the end of the homepage. */
+export const spotlightSlug = "pleated-tote";
 
 export const services: Service[] = [
   {
