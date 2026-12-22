@@ -11,7 +11,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "auth:make-admin": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/make-admin.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

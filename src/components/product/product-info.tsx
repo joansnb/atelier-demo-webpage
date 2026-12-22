@@ -11,7 +11,6 @@ export function ProductInfo({ product }: { product: Product }) {
     <div className="px-gutter py-10 lg:sticky lg:top-header lg:self-start lg:px-12 lg:py-16">
       <Link
         href={`/collections/${category.slug}`}
-        prefetch={false}
         className="text-link inline-block py-1 text-sm"
       >
         {category.name}

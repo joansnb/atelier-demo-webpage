@@ -16,18 +16,10 @@ export function Hero() {
         </h1>
         <p className="mt-2 text-base">{hero.description}</p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link
-            href="/collections/women"
-            prefetch={false}
-            className="button button-white"
-          >
+          <Link href="/collections/women" className="button button-white">
             Shop women
           </Link>
-          <Link
-            href="/collections/men"
-            prefetch={false}
-            className="button button-white"
-          >
+          <Link href="/collections/men" className="button button-white">
             Shop men
           </Link>
         </div>

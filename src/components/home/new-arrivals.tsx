@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProductCard } from "@/components/product-card";
+import { ProductGrid } from "@/components/product-grid";
 import { getNewArrivals } from "@/lib/catalog";
 
 export async function NewArrivals() {
@@ -13,19 +13,12 @@ export async function NewArrivals() {
         </h2>
         <Link
           href="/collections/new-in"
-          prefetch={false}
           className="text-link shrink-0 text-sm font-medium"
         >
           View all
         </Link>
       </div>
-      <ul className="mt-8 grid grid-cols-2 gap-x-px lg:grid-cols-4">
-        {newArrivals.map((product) => (
-          <li key={product.slug}>
-            <ProductCard product={product} />
-          </li>
-        ))}
-      </ul>
+      <ProductGrid products={newArrivals} />
     </section>
   );
 }

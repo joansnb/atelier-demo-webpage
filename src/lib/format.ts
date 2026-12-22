@@ -6,3 +6,10 @@ const usd = new Intl.NumberFormat("en-US", {
 });
 
 export const formatPrice = (cents: number) => usd.format(cents / 100);
+
+const longDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+
+export const formatDate = (date: Date) => longDate.format(date);

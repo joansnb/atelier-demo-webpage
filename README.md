@@ -2,9 +2,9 @@
 
 Demo storefront for a premium fashion store. The homepage has a full-screen hero, category tiles, featured collections, new arrivals, a campaign image, a product spotlight and a services section, and it adapts to phones, tablets and desktops.
 
-Product pages show large photos, price, category, stock state and related products. Only the homepage and product pages are built so far. Products, prices and copy are sample content.
+Product pages show large photos, price, category, stock state and related products. Collection pages list the new arrivals and the products in each category. Search finds products by name, category, color or material. Customers can create an account, sign in, see their account information and change their name, and admins have a protected area with no tools in it yet. There is no bag or checkout so far. Products, prices and copy are sample content.
 
-Built with Next.js (App Router), TypeScript and Tailwind CSS. Products, categories and stock are stored in Neon Postgres and read with Drizzle ORM. Better Auth is connected but not used by the pages yet.
+Built with Next.js (App Router), TypeScript and Tailwind CSS. Products, categories and stock are stored in Neon Postgres and read with Drizzle ORM. Better Auth handles accounts and sessions, stored in the same database.
 
 ## Setup
 
@@ -29,28 +29,32 @@ pnpm dev
 
 `pnpm build` also reads the database and fails if it has no products. `db:seed` skips products and categories that already exist, so it never overwrites edited prices or stock.
 
+To make someone an admin, have them sign up on the site, then run `pnpm auth:make-admin <email>`. To undo it, set `role` back to `customer` in `pnpm db:studio`.
+
 ## Structure
 
 | Path | Purpose |
 | --- | --- |
 | `src/app` | Routes, including the Better Auth handler at `/api/auth/*` |
-| `src/components` | Storefront components: `site` (header, menu, footer), `home` (homepage sections) and `product` (product page sections) |
+| `src/components` | Storefront components: `site` (header, menu, footer), `home` (homepage sections), `product` (product page sections), `search` and `account` (sign-in forms and account controls) |
 | `src/lib/catalog.ts` | Product and category queries used by the pages |
 | `src/lib/sample-data.ts` | Placeholder navigation, collections and editorial content |
 | `src/db` | Drizzle client, schema and sample catalog seed |
 | `drizzle` | Database migrations |
 | `src/lib/auth.ts` | Better Auth server config |
 | `src/lib/auth-client.ts` | Better Auth React client |
+| `src/lib/session.ts` | Session, customer and admin checks for pages and Server Actions |
+| `src/proxy.ts` | Redirects visitors without a session cookie away from `/account` and `/admin` |
 | `src/lib/env.ts` | Required server environment variables |
 | `drizzle.config.ts` | Drizzle Kit config, migrations output to `drizzle/` |
 
 ## Scripts
 
-`dev`, `build`, `start`, `lint`, `typecheck`, `db:generate`, `db:migrate`, `db:seed`, `db:studio`
+`dev`, `build`, `start`, `lint`, `typecheck`, `db:generate`, `db:migrate`, `db:seed`, `db:studio`, `auth:make-admin`
 
 ## Not set up yet
 
-`/api/auth/*` returns a 500 "schema mismatch" error until the Better Auth tables exist. When you are ready, run `pnpm dlx auth generate --config src/lib/auth.ts --output src/db/auth-schema.ts`, add `export * from "./auth-schema";` to `src/db/schema.ts`, then `pnpm db:generate` and `pnpm db:migrate`. Sign-in methods also still need to be enabled in `src/lib/auth.ts`.
+Email verification, password reset and social sign-in. The store doesn't send any email.
 
 ## License
 

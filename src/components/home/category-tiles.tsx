@@ -13,7 +13,7 @@ export async function CategoryTiles() {
       <ul className="mt-8 grid grid-cols-2 gap-px lg:mt-12 lg:grid-cols-4">
         {categories.map(({ slug, name, photo }) => (
           <li key={slug}>
-            <Link href={`/collections/${slug}`} prefetch={false} className="group block">
+            <Link href={`/collections/${slug}`} className="group block">
               <div className="relative aspect-square overflow-hidden bg-surface">
                 <PhotoFill
                   photo={photo}

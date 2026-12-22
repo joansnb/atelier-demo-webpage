@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Atelier is an ecommerce store. The homepage and product pages (`/products/[slug]`) read products, categories and stock from Postgres; every other storefront link (collections, bag, account and so on) goes to `src/app/not-found.tsx` until its page exists. There are no Better Auth tables, sign-in methods, cart or tests (no test runner is installed).
+Atelier is an ecommerce store. The homepage, new arrivals (`/collections/new-in`), category pages (`/collections/[slug]`), product pages (`/products/[slug]`) and search (`/search?q=`) read products, categories and stock from Postgres. Accounts use email and password (`/sign-in`, `/sign-up`, `/account`, `/account/details`), and `/admin` is a protected page with no tools yet. Every other storefront link (editorial collections, bag and so on) goes to `src/app/not-found.tsx` until its page exists. There is no cart, email sending or tests (no test runner is installed).
 
 ## Commands
 
@@ -21,6 +21,7 @@ pnpm db:generate          # write a migration to drizzle/ from src/db/schema.ts
 pnpm db:migrate           # apply migrations to the database in DATABASE_URL
 pnpm db:seed              # add the sample catalog; skips slugs that already exist
 pnpm db:studio
+pnpm auth:make-admin <email>   # give an existing account the admin role
 ```
 
 Setup: create `.env.local` with the variables listed in the README, then migrate and seed. `pnpm dev` and `pnpm build` both need the database, and the build fails if there are no products. Never commit any `.env*` file, including examples.
@@ -43,7 +44,9 @@ Server modules depend on each other in one chain:
 - **Catalog data:** each product has exactly one category. Stock is a column on `products`; add a separate stock table only if variants or several warehouses arrive. Prices are integer US cents (`priceCents`). `photos` is ordered: main, card hover, then product page only. "New In" is a navigation link, not a category.
 - **Catalog reads:** pages read products through `src/lib/catalog.ts`, which caches with `cacheLife("minutes")`. Stock there can be a few minutes old, so anything that sells a product must read it uncached.
 - **Seed:** Node runs `src/db/seed.ts` directly, so it and the files it loads need relative `.ts` paths for runtime imports (type-only `@/` imports are fine).
-- **Auth:** use `auth` (`src/lib/auth.ts`) on the server and `authClient` (`src/lib/auth-client.ts`) in client components. `nextCookies()` must stay the last plugin.
+- **Auth:** use `auth` (`src/lib/auth.ts`) on the server and `authClient` (`src/lib/auth-client.ts`) in client components. `nextCookies()` must stay the last plugin. Forms call `authClient`, because `auth.api` skips the rate limit.
+- **Protected pages and actions:** every page and Server Action under `/account` or `/admin` must call `requireUser` or `requireAdmin` from `src/lib/session.ts` itself. `src/proxy.ts` only looks for a cookie, and layouts don't re-run on navigation. Never call these inside `"use cache"`. Render `<KeepSession />` on protected pages, since pages can't renew the session cookie; `src/app/account/layout.tsx` already does it for `/account`, along with the header, footer and account navigation.
+- **Signing in and out:** finish with a full page load (`window.location.replace`), not the router, because Next.js keeps earlier pages and typed passwords alive during client navigation.
 - **Rendering:** `next.config.ts` enables `cacheComponents` and `partialPrefetching`. Data is dynamic unless marked `"use cache"`. Uncached reads (database queries, session, `cookies()`, `headers()`, `searchParams`) belong in a component inside `<Suspense>`. Do not use the older route segment configs (`dynamic`, `revalidate`, `fetchCache`, `runtime`, `dynamicParams`); see `node_modules/next/dist/docs/app/guides/migrating-to-cache-components.md` for replacements.
 
 ## Design
@@ -56,10 +59,10 @@ Read `docs/design-reference.md` before building or restyling UI. It records the 
 
 ## Better Auth tables
 
-`/api/auth/*` returns a 500 "schema mismatch" error until the `user`, `session`, `account` and `verification` tables exist. To generate them:
+`src/db/auth-schema.ts` is generated, so don't edit it by hand. After changing plugins or user fields in `auth.ts`, regenerate it with the CLI version that matches `better-auth`, then run `db:generate` and `db:migrate`:
 
 ```bash
-pnpm dlx auth generate --config src/lib/auth.ts --output src/db/auth-schema.ts
+pnpm dlx auth@1.7.31 generate --config src/lib/auth.ts --output src/db/auth-schema.ts
 ```
 
-Re-export that file from `schema.ts`, which holds the catalog tables and must not be overwritten. Follow with `db:generate` and `db:migrate`.
+`schema.ts` re-exports that file and holds the catalog tables, so never use it as the output.

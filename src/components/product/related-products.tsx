@@ -1,4 +1,4 @@
-import { ProductCard } from "@/components/product-card";
+import { ProductGrid } from "@/components/product-grid";
 import { getRelatedProducts, type Product } from "@/lib/catalog";
 
 export async function RelatedProducts({ product }: { product: Product }) {
@@ -9,13 +9,7 @@ export async function RelatedProducts({ product }: { product: Product }) {
       <h2 id="related-title" className="section-title px-gutter">
         You may also like
       </h2>
-      <ul className="mt-8 grid grid-cols-2 gap-x-px lg:grid-cols-4">
-        {related.map((item) => (
-          <li key={item.slug}>
-            <ProductCard product={item} />
-          </li>
-        ))}
-      </ul>
+      <ProductGrid products={related} />
     </section>
   );
 }

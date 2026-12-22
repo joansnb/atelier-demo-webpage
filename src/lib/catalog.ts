@@ -1,4 +1,14 @@
-import { asc, desc, eq, isNotNull, ne } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  isNotNull,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { cacheLife } from "next/cache";
 import { db } from "@/db";
 import { categories, products } from "@/db/schema";
@@ -48,6 +58,35 @@ export async function getCategoryTiles() {
   return rows.flatMap(({ photo, ...row }) => (photo ? [{ ...row, photo }] : []));
 }
 
+export async function getCategory(slug: string) {
+  "use cache";
+  cacheLife("minutes");
+
+  const [category] = await db
+    .select({ id: categories.id, name: categories.name })
+    .from(categories)
+    .where(eq(categories.slug, slug))
+    .limit(1);
+  return category ?? null;
+}
+
+export async function getCategorySlugs() {
+  "use cache";
+  cacheLife("minutes");
+
+  return db.select({ slug: categories.slug }).from(categories);
+}
+
+/** Every product in the category, newest first. */
+export async function getCategoryProducts(categoryId: number) {
+  "use cache";
+  cacheLife("minutes");
+
+  return selectProducts()
+    .where(eq(products.categoryId, categoryId))
+    .orderBy(desc(products.createdAt), desc(products.id));
+}
+
 export async function getNewArrivals(count = 8) {
   "use cache";
   cacheLife("minutes");
@@ -72,6 +111,60 @@ export async function getProductSlugs() {
   cacheLife("minutes");
 
   return db.select({ slug: products.slug }).from(products);
+}
+
+/** Products that match every word of what a shopper typed, best match first. */
+export async function searchProducts(query: string) {
+  // Letters and numbers only, so words are safe in tsquery and LIKE patterns.
+  const words = query
+    .slice(0, 80)
+    .toLowerCase()
+    .replace(/['’]s\b/g, "")
+    .match(/[\p{L}\p{M}\p{N}]+/gu);
+  return words ? findProducts(words) : [];
+}
+
+async function findProducts(words: string[]) {
+  "use cache";
+  cacheLife("minutes");
+
+  // The description is left out: it mentions other items to wear with a piece.
+  const text = sql`(
+    setweight(to_tsvector('english', ${products.name}), 'A') ||
+    setweight(to_tsvector('english', ${categories.name} || ' ' || ${products.detail}), 'B') ||
+    setweight(to_tsvector('english', array_to_string(${products.details}, ' ')), 'C')
+  )`;
+  const toQuery = (value: string) => sql`to_tsquery('english', ${value})`;
+  const all = toQuery(words.map((word) => `${word}:*`).join(" & "));
+
+  // Finds "coats" in "overcoat". Short words would match too much: "red" is in
+  // "structured".
+  const inName = (word: string) => {
+    const stem = word.replace(/s$/, "");
+    return stem.length > 3 ? ilike(products.name, `%${stem}%`) : undefined;
+  };
+
+  return selectProducts()
+    .where(
+      and(
+        // False when there are only words such as "the" and "for", which
+        // to_tsquery drops. Next to other words they are ignored.
+        sql`numnode(${all}) > 0`,
+        ...words.map((word) => {
+          const one = toQuery(`${word}:*`);
+          return or(
+            sql`numnode(${one}) = 0`,
+            sql`${text} @@ ${one}`,
+            inName(word),
+          );
+        }),
+      ),
+    )
+    .orderBy(
+      desc(sql`ts_rank(${text}, ${all})`),
+      desc(products.createdAt),
+      desc(products.id),
+    );
 }
 
 /** Other products, with those from the same category first. */

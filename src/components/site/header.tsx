@@ -48,7 +48,6 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
                 <li key={href}>
                   <Link
                     href={href}
-                    prefetch={false}
                     className="py-3 text-sm font-medium underline-offset-8 hover:underline"
                   >
                     {label}
@@ -69,7 +68,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
               <Link
                 key={href}
                 href={href}
-                prefetch={false}
+                prefetch={icon === "bag" ? false : undefined}
                 aria-label={label}
                 className={`flex size-11 items-center justify-center ${
                   icon === "account" ? "max-sm:hidden" : ""
