@@ -1,3 +1,5 @@
 allowBuilds:
   # esbuild's binary comes from its platform package, so its install script isn't needed.
   esbuild: false
+patchedDependencies:
+  drizzle-kit@0.31.11: patches/drizzle-kit@0.31.11.patch
