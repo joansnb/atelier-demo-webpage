@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #000000;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: #fbfbfb;
+  --color-line: #e5e5e5;
+  --color-muted: #6b6b6b;
+  --font-sans: var(--font-geist-sans);
+  --font-logo: var(--font-bodoni);
+  --spacing-gutter: clamp(1.25rem, 4.5vw, 4rem);
+  --spacing-header: 4.5rem;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex h-12 items-center justify-center border px-6 text-xs font-bold uppercase transition-colors duration-200;
+  }
+
+  .button-white {
+    @apply border-white bg-white text-black hover:bg-black hover:text-white;
+  }
+
+  .button-black {
+    @apply border-black bg-black text-white hover:bg-white hover:text-black;
+  }
+
+  .button-outline {
+    @apply border-white text-white hover:bg-white hover:text-black;
+  }
+
+  .text-link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  .section-title {
+    @apply text-2xl font-medium tracking-tight;
+  }
+
+  /* Side panel: slides in from the right over a dimmed, blurred page. */
+  .side-panel {
+    @apply fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[600px] translate-x-full overflow-y-auto bg-white text-black;
+    transition:
+      translate 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 350ms allow-discrete,
+      display 350ms allow-discrete;
+  }
+
+  .side-panel[open] {
+    @apply translate-x-0;
+  }
+
+  .side-panel::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background 350ms,
+      backdrop-filter 350ms,
+      overlay 350ms allow-discrete,
+      display 350ms allow-discrete;
+  }
+
+  .side-panel[open]::backdrop {
+    background: rgb(0 0 0 / 0.4);
+    backdrop-filter: blur(10px);
+  }
+
+  @starting-style {
+    .side-panel[open] {
+      @apply translate-x-full;
+    }
+
+    .side-panel[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+}
