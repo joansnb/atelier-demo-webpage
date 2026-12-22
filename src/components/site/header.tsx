@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { BagCount } from "@/components/bag/bag-count";
 import { navigation } from "@/lib/sample-data";
 import { Icon } from "./icons";
 import { MenuPanel } from "./menu-panel";
@@ -68,13 +69,13 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
               <Link
                 key={href}
                 href={href}
-                prefetch={icon === "bag" ? false : undefined}
-                aria-label={label}
-                className={`flex size-11 items-center justify-center ${
+                className={`relative flex size-11 items-center justify-center ${
                   icon === "account" ? "max-sm:hidden" : ""
                 }`}
               >
                 <Icon name={icon} />
+                <span className="sr-only">{label}</span>
+                {icon === "bag" && <BagCount />}
               </Link>
             ))}
             <MenuPanel />

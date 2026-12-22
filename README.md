@@ -2,7 +2,7 @@
 
 Demo storefront for a premium fashion store. The homepage has a full-screen hero, category tiles, featured collections, new arrivals, a campaign image, a product spotlight and a services section, and it adapts to phones, tablets and desktops.
 
-Product pages show large photos, price, category, stock state and related products. Collection pages list the new arrivals and the products in each category. Search finds products by name, category, color or material. Customers can create an account, sign in, see their account information and change their name, and admins have a protected area with no tools in it yet. There is no bag or checkout so far. Products, prices and copy are sample content.
+Product pages show large photos, price, category, stock state and related products. Collection pages list the new arrivals and the products in each category. Search finds products by name, category, color or material. Customers can create an account, sign in, see their account information and change their name, and admins have a protected area with no tools in it yet. Anyone can fill a shopping bag, with or without an account; it stays in that browser for 30 days. There is no checkout so far. Products, prices and copy are sample content.
 
 Built with Next.js (App Router), TypeScript and Tailwind CSS. Products, categories and stock are stored in Neon Postgres and read with Drizzle ORM. Better Auth handles accounts and sessions, stored in the same database.
 
@@ -36,8 +36,9 @@ To make someone an admin, have them sign up on the site, then run `pnpm auth:mak
 | Path | Purpose |
 | --- | --- |
 | `src/app` | Routes, including the Better Auth handler at `/api/auth/*` |
-| `src/components` | Storefront components: `site` (header, menu, footer), `home` (homepage sections), `product` (product page sections), `search` and `account` (sign-in forms and account controls) |
+| `src/components` | Storefront components: `site` (header, menu, footer), `home` (homepage sections), `product` (product page sections), `bag`, `search` and `account` (sign-in forms and account controls) |
 | `src/lib/catalog.ts` | Product and category queries used by the pages |
+| `src/lib/bag.ts` | Shopping bag: cookie, stock limits and subtotal |
 | `src/lib/sample-data.ts` | Placeholder navigation, collections and editorial content |
 | `src/db` | Drizzle client, schema and sample catalog seed |
 | `drizzle` | Database migrations |

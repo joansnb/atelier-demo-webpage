@@ -17,6 +17,7 @@ import { categories, products } from "@/db/schema";
 // anything that sells a product must read its stock from the database instead.
 
 const productFields = {
+  id: products.id,
   slug: products.slug,
   name: products.name,
   detail: products.detail,
