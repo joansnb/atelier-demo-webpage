@@ -1,5 +1,9 @@
 allowBuilds:
   # esbuild's binary comes from its platform package, so its install script isn't needed.
   esbuild: false
+overrides:
+  # drizzle-kit pulls in this old, unused package, which asks for a vulnerable
+  # esbuild (GHSA-67mh-4wv8-2f99). Remove once drizzle-kit drops it.
+  "@esbuild-kit/core-utils>esbuild": ^0.25.12
 patchedDependencies:
   drizzle-kit@0.31.11: patches/drizzle-kit@0.31.11.patch
