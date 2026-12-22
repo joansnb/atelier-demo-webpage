@@ -1,0 +1,22 @@
+diff --git a/bin.cjs b/bin.cjs
+index c28f3e4732f0d911237dc1eb1bc466cefaa1b976..968c7bf5b6ae086a1e8576f227a375e5dca498e8 100755
+--- a/bin.cjs
++++ b/bin.cjs
+@@ -90057,11 +90057,16 @@ var init_studio2 = __esm({
+     }, app) => {
+       app = app !== void 0 ? app : new Hono2();
+       app.use(compress());
++      // Atelier patch: only the hosted Studio page may use this SQL endpoint.
++      const studioOrigin = "https://local.drizzle.studio";
+       app.use(async (ctx, next) => {
++        if (ctx.req.header("Origin") !== studioOrigin) {
++          return ctx.text("Forbidden", 403);
++        }
+         await next();
+         ctx.header("Access-Control-Allow-Private-Network", "true");
+       });
+-      app.use(cors());
++      app.use(cors({ origin: studioOrigin }));
+       app.onError((err2, ctx) => {
+         console.error(err2);
+         return ctx.json({
