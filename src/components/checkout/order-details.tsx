@@ -11,14 +11,16 @@ export const orderLayout =
 type OrderDetailsProps = {
   order: NonNullable<Awaited<ReturnType<typeof getOrder>>>;
   items: Awaited<ReturnType<typeof getOrderItems>>;
+  /** Keeps the summary below the pieces, for narrow columns. */
+  stacked?: boolean;
 };
 
 /** What was ordered, as it was when the customer checked out. */
-export function OrderDetails({ order, items }: OrderDetailsProps) {
+export function OrderDetails({ order, items, stacked }: OrderDetailsProps) {
   const { shippingAddress: address } = order;
 
   return (
-    <div className={orderLayout}>
+    <div className={stacked ? "mt-10 grid gap-y-10" : orderLayout}>
       <section aria-labelledby="pieces-title">
         <h2 id="pieces-title" className="text-base font-medium">
           Your pieces

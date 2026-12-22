@@ -22,6 +22,9 @@ export default function AccountLayout({ children }: LayoutProps<"/account">) {
               <AccountLink href="/account" label="Overview" />
             </li>
             <li>
+              <AccountLink href="/account/orders" label="Orders" section />
+            </li>
+            <li>
               <AccountLink href="/account/details" label="Details" />
             </li>
             <Suspense>

@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db } from "@/db";
 import {
@@ -36,6 +36,35 @@ export async function getOrder(id: string) {
     .select()
     .from(orders)
     .where(eq(orders.id, id))
+    .limit(1);
+  return order ?? null;
+}
+
+/** A customer's own orders, newest first. Guest orders belong to nobody. */
+export async function getCustomerOrders(userId: string) {
+  return db
+    .select({
+      id: orders.id,
+      createdAt: orders.createdAt,
+      paymentStatus: orders.paymentStatus,
+      totalCents: orders.totalCents,
+    })
+    .from(orders)
+    .where(eq(orders.userId, userId))
+    .orderBy(desc(orders.createdAt), desc(orders.id));
+}
+
+/**
+ * One of the customer's own orders. Returns null for anyone else's, so that it
+ * looks the same as an order that doesn't exist. `id` can come from the URL.
+ */
+export async function getCustomerOrder(id: string, userId: string) {
+  // Postgres rejects a query with a malformed uuid.
+  if (!/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/.test(id)) return null;
+  const [order] = await db
+    .select()
+    .from(orders)
+    .where(and(eq(orders.id, id), eq(orders.userId, userId)))
     .limit(1);
   return order ?? null;
 }

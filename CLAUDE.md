@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Atelier is an ecommerce store. The homepage, new arrivals (`/collections/new-in`), category pages (`/collections/[slug]`), product pages (`/products/[slug]`), search (`/search?q=`) and the shopping bag (`/bag`) read products, categories and stock from Postgres. Accounts use email and password (`/sign-in`, `/sign-up`, `/account`, `/account/details`), and `/admin` is a protected page with no tools yet. Every other storefront link (editorial collections, services and so on) goes to `src/app/not-found.tsx` until its page exists. Checkout goes through Stripe's hosted page (`/checkout/*`, `/api/stripe/webhook`). There is no tax, refund handling, order history, email sending or tests (no test runner is installed).
+Atelier is an ecommerce store. The homepage, new arrivals (`/collections/new-in`), category pages (`/collections/[slug]`), product pages (`/products/[slug]`), search (`/search?q=`) and the shopping bag (`/bag`) read products, categories and stock from Postgres. Accounts use email and password (`/sign-in`, `/sign-up`, `/account`, `/account/orders`, `/account/orders/[id]`, `/account/details`), and `/admin` is a protected page with no tools yet. Every other storefront link (editorial collections, services and so on) goes to `src/app/not-found.tsx` until its page exists. Checkout goes through Stripe's hosted page (`/checkout/*`, `/api/stripe/webhook`). There is no tax, refund handling, email sending or tests (no test runner is installed).
 
 ## Commands
 

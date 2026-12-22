@@ -2,7 +2,7 @@
 
 Demo storefront for a premium fashion store. The homepage has a full-screen hero, category tiles, featured collections, new arrivals, a campaign image, a product spotlight and a services section, and it adapts to phones, tablets and desktops.
 
-Product pages show large photos, price, category, stock state and related products. Collection pages list the new arrivals and the products in each category. Search finds products by name, category, color or material. Customers can create an account, sign in, see their account information and change their name, and admins have a protected area with no tools in it yet. Anyone can fill a shopping bag, with or without an account; it stays in that browser for 30 days. Checkout uses Stripe's hosted payment page, in euros, with shipping to Spain only. Products, prices and copy are sample content.
+Product pages show large photos, price, category, stock state and related products. Collection pages list the new arrivals and the products in each category. Search finds products by name, category, color or material. Customers can create an account, sign in, see their orders and account information and change their name, and admins have a protected area with no tools in it yet. Anyone can fill a shopping bag, with or without an account; it stays in that browser for 30 days. Checkout uses Stripe's hosted payment page, in euros, with shipping to Spain only. Products, prices and copy are sample content.
 
 Built with Next.js (App Router), TypeScript and Tailwind CSS. Products, categories and stock are stored in Neon Postgres and read with Drizzle ORM. Better Auth handles accounts and sessions, stored in the same database.
 
