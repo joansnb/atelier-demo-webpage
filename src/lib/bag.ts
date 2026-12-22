@@ -5,9 +5,11 @@ import { cache } from "react";
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import { env } from "@/lib/env";
+import { getHeldStock } from "@/lib/order-cookie";
 
 // Server-only. The cookie holds product ids and quantities and nothing else:
-// names, prices and stock are always read from the database, uncached.
+// names, prices and stock are always read from the database, uncached. Stock
+// includes what this browser's own unpaid order is holding.
 
 const COOKIE = "atelier-bag";
 const MAX_AGE = 60 * 60 * 24 * 30;
@@ -32,7 +34,10 @@ async function readSavedBag() {
   return parseBag((await cookies()).get(COOKIE)?.value);
 }
 
-/** Only works in Server Actions. Also makes Next.js re-render the page. */
+/**
+ * Only works in Server Actions and Route Handlers. In an action, it also makes
+ * Next.js re-render the page.
+ */
 async function saveBag(saved: SavedBag) {
   const value = [...saved].map((line) => line.join(".")).join("_");
   (await cookies()).set(COOKIE, value, {
@@ -49,6 +54,7 @@ export const getBag = cache(async () => {
   // Keeps the query out of prefetches, as in getSession.
   await connection();
   const saved = await readSavedBag();
+  const held = saved.size > 0 ? await getHeldStock() : new Map();
 
   const rows =
     saved.size > 0
@@ -65,7 +71,12 @@ export const getBag = cache(async () => {
           .from(products)
           .where(inArray(products.id, [...saved.keys()]))
       : [];
-  const byId = new Map(rows.map((row) => [row.id, row]));
+  const byId = new Map(
+    rows.map((row) => [
+      row.id,
+      { ...row, stock: row.stock + (held.get(row.id) ?? 0) },
+    ]),
+  );
 
   // Products that no longer exist are left out.
   const lines = [...saved].flatMap(([id, wanted]) => {
@@ -93,7 +104,8 @@ async function readStock(id: number) {
     .from(products)
     .where(eq(products.id, id))
     .limit(1);
-  return row?.stock ?? null;
+  if (!row) return null;
+  return row.stock + ((await getHeldStock()).get(id) ?? 0);
 }
 
 type AddResult =
@@ -133,5 +145,30 @@ export async function setQuantity(id: number, quantity: number) {
 export async function removeLine(id: number) {
   const saved = await readSavedBag();
   saved.delete(id);
+  await saveBag(saved);
+}
+
+/** Lowers each quantity to what is available and drops sold-out pieces. */
+export async function keepAvailable(lines: BagLine[]) {
+  await saveBag(
+    new Map(
+      lines.flatMap(({ product, quantity }) =>
+        quantity > 0 ? [[product.id, quantity]] : [],
+      ),
+    ),
+  );
+}
+
+/** Takes out what was bought. Pieces added since then stay in the bag. */
+export async function removeBought(
+  items: { productId: number | null; quantity: number }[],
+) {
+  const saved = await readSavedBag();
+  for (const { productId, quantity } of items) {
+    if (productId === null) continue;
+    const left = (saved.get(productId) ?? 0) - quantity;
+    if (left > 0) saved.set(productId, left);
+    else saved.delete(productId);
+  }
   await saveBag(saved);
 }
