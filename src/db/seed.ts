@@ -52,6 +52,132 @@ const sampleCategories = [
 /** Newest first. */
 const sampleProducts: SampleProduct[] = [
   {
+    slug: "camel-wool-overcoat",
+    name: "Camel wool overcoat",
+    detail: "Camel",
+    category: "Men",
+    priceCents: 1890_00,
+    label: "New",
+    stock: 8,
+    description:
+      "A knee-length overcoat in soft camel wool, cut with an easy shoulder and a notched lapel. It layers over a roll-neck as well as a suit.",
+    details: ["Wool", "Notched lapel", "Single-breasted front"],
+    photos: [
+      {
+        src: unsplash("1619603364937-8d7af41ef206"),
+        alt: "Model in a camel wool overcoat over a brown roll-neck",
+      },
+    ],
+  },
+  {
+    slug: "satin-lapel-blazer",
+    name: "Satin-lapel blazer",
+    detail: "Ivory",
+    category: "Women",
+    priceCents: 1490_00,
+    label: "New",
+    stock: 5,
+    description:
+      "A long ivory blazer with a strong shoulder and a contrasting white satin lapel. Wear it closed as an evening top or open over a slip dress.",
+    details: ["Satin lapel", "Structured shoulder", "Buttoned cuffs"],
+    photos: [
+      {
+        src: unsplash("1571513722275-4b41940f54b8"),
+        alt: "Model in an ivory blazer with a white satin lapel and a red flower",
+      },
+    ],
+  },
+  {
+    slug: "crescent-leather-bag",
+    name: "Crescent leather bag",
+    detail: "Black",
+    category: "Bags",
+    priceCents: 1180_00,
+    stock: 6,
+    description:
+      "A rounded bag in glossy black leather that folds softly at the top. The wide shape opens easily and holds more than it appears to.",
+    details: ["Glossy leather", "Zip closure", "Central seam"],
+    photos: [
+      {
+        src: unsplash("1758542988969-39a10168b2ce"),
+        alt: "Rounded black leather bag resting against a white wall",
+      },
+    ],
+  },
+  {
+    slug: "leather-penny-loafer",
+    name: "Leather penny loafer",
+    detail: "Chestnut",
+    category: "Shoes",
+    priceCents: 790_00,
+    stock: 10,
+    description:
+      "A classic penny loafer in polished chestnut leather, shaded by hand at the toe. The low heel and rounded shape suit denim and tailoring alike.",
+    details: ["Polished leather", "Penny strap", "Low stacked heel"],
+    photos: [
+      {
+        src: unsplash("1777987601447-266e128de448"),
+        alt: "Pair of chestnut leather penny loafers on a black stool",
+      },
+    ],
+  },
+  {
+    slug: "square-acetate-sunglasses",
+    name: "Square acetate sunglasses",
+    detail: "Black",
+    category: "Eyewear",
+    priceCents: 420_00,
+    stock: 14,
+    description:
+      "Oversized square frames in glossy black acetate, with lenses that fade from dark to light. A simple shape that finishes any outfit.",
+    details: ["Acetate frame", "Gradient lenses", "Oversized fit"],
+    photos: [
+      {
+        src: unsplash("1728405034490-0d55d9b59af1"),
+        alt: "Black square sunglasses on folded white fabric",
+      },
+    ],
+  },
+  {
+    slug: "wool-roll-neck-sweater",
+    name: "Wool roll-neck sweater",
+    detail: "Oatmeal",
+    category: "Women",
+    priceCents: 620_00,
+    stock: 7,
+    description:
+      "A relaxed sweater in brushed oatmeal wool, with a deep ribbed neck to fold as high as you like. Warm enough to wear without a coat in autumn.",
+    details: ["Brushed wool", "Ribbed roll-neck", "Relaxed fit"],
+    photos: [
+      {
+        src: unsplash("1637325261615-2966096e5366"),
+        alt: "Model in an oatmeal wool roll-neck sweater against a dark background",
+      },
+      {
+        src: unsplash("1637325262485-5cf1abb98c05"),
+        alt: "Close view of the ribbed neck of the oatmeal sweater",
+      },
+    ],
+  },
+  {
+    slug: "trio-heart-ring",
+    name: "Trio heart ring",
+    detail: "Gold tone",
+    category: "Jewelry",
+    priceCents: 290_00,
+    stock: 3,
+    description:
+      "Three small hearts set with clear stones on a slim gold-tone band. Wear it alone or stacked with plain rings.",
+    details: ["Gold-tone finish", "Clear stones", "Slim band"],
+    photos: [
+      {
+        src: unsplash("1631982686092-e6561a853187"),
+        alt: "Slim gold-tone ring with three small stone-set hearts",
+        position: "50% 60%",
+      },
+    ],
+  },
+  {
     slug: "leather-trench-coat",
     name: "Leather trench coat",
     detail: "Black",
@@ -229,7 +355,8 @@ const sampleProducts: SampleProduct[] = [
   },
 ];
 
-const NEWEST = Date.UTC(2026, 11, 1);
+// When adding products to the top of the list, move this forward a day for each.
+const NEWEST = Date.UTC(2026, 11, 8);
 const DAY = 24 * 60 * 60 * 1000;
 
 async function seed() {

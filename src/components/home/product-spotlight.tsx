@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PhotoFill } from "@/components/photo-fill";
+import { LOW_STOCK, StockStatus } from "@/components/product/stock-status";
 import { getProduct } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { spotlightSlug } from "@/lib/sample-data";
@@ -26,6 +27,11 @@ export async function ProductSpotlight() {
         <p className="mt-2 text-base font-medium">
           {formatPrice(spotlight.priceCents)}
         </p>
+        {spotlight.stock <= LOW_STOCK && (
+          <div className="mt-3">
+            <StockStatus stock={spotlight.stock} />
+          </div>
+        )}
         <p className="mt-6 max-w-md text-base leading-relaxed">
           {spotlight.description}
         </p>

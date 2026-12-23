@@ -1,21 +1,34 @@
-import { ProductCard } from "@/components/product-card";
+import { ProductGrid } from "@/components/product-grid";
 import { getRelatedProducts, type Product } from "@/lib/catalog";
 
-export async function RelatedProducts({ product }: { product: Product }) {
-  const related = await getRelatedProducts(product.slug, product.category.id);
+const COUNT = 4;
+
+type RelatedProductsProps = {
+  product: Product;
+  /** Slugs of other products to leave out, such as those just ordered. */
+  exclude?: string[];
+};
+
+export async function RelatedProducts({
+  product,
+  exclude = [],
+}: RelatedProductsProps) {
+  const related = await getRelatedProducts(
+    product.slug,
+    product.category.id,
+    COUNT + exclude.length,
+  );
+  const shown = related
+    .filter(({ slug }) => !exclude.includes(slug))
+    .slice(0, COUNT);
+  if (shown.length === 0) return null;
 
   return (
     <section aria-labelledby="related-title" className="pt-16 lg:pt-24">
       <h2 id="related-title" className="section-title px-gutter">
         You may also like
       </h2>
-      <ul className="mt-8 grid grid-cols-2 gap-x-px lg:grid-cols-4">
-        {related.map((item) => (
-          <li key={item.slug}>
-            <ProductCard product={item} />
-          </li>
-        ))}
-      </ul>
+      <ProductGrid products={shown} />
     </section>
   );
 }

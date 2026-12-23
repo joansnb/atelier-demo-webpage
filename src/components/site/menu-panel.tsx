@@ -52,7 +52,6 @@ export function MenuPanel() {
                 <li key={href}>
                   <Link
                     href={href}
-                    prefetch={false}
                     onClick={close}
                     className="inline-block py-1.5 text-xl font-medium tracking-tight underline-offset-4 hover:underline"
                   >
@@ -66,7 +65,7 @@ export function MenuPanel() {
                 <li key={href}>
                   <Link
                     href={href}
-                    prefetch={false}
+                    prefetch={href === "/account" ? undefined : false}
                     onClick={close}
                     className="inline-block py-2 text-sm underline-offset-4 hover:underline"
                   >

@@ -1,17 +1,25 @@
 import Link from "next/link";
+import { AddToBag } from "@/components/bag/add-to-bag";
 import type { Product } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { StockStatus } from "./stock-status";
 
 export function ProductInfo({ product }: { product: Product }) {
-  const { name, detail, category, priceCents, stock, description, details } =
-    product;
+  const {
+    id,
+    name,
+    detail,
+    category,
+    priceCents,
+    stock,
+    description,
+    details,
+  } = product;
 
   return (
     <div className="px-gutter py-10 lg:sticky lg:top-header lg:self-start lg:px-12 lg:py-16">
       <Link
         href={`/collections/${category.slug}`}
-        prefetch={false}
         className="text-link inline-block py-1 text-sm"
       >
         {category.name}
@@ -21,6 +29,17 @@ export function ProductInfo({ product }: { product: Product }) {
       <p className="mt-4 text-base font-medium">{formatPrice(priceCents)}</p>
       <div className="mt-4">
         <StockStatus stock={stock} />
+      </div>
+      <div className="mt-6">
+        <AddToBag productId={id} soldOut={stock === 0} />
+        {stock === 0 && (
+          <Link
+            href={`/collections/${category.slug}`}
+            className="text-link mt-3 inline-block py-1 text-sm font-medium"
+          >
+            See more from {category.name}
+          </Link>
+        )}
       </div>
       <p className="mt-8 max-w-md text-base leading-relaxed">{description}</p>
       <h2 className="mt-8 text-sm font-medium">Details</h2>

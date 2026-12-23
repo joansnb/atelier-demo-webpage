@@ -1,4 +1,5 @@
-const LOW_STOCK = 3;
+/** From 1 to this many units, a product counts as low. */
+export const LOW_STOCK = 3;
 
 export function StockStatus({ stock }: { stock: number }) {
   const soldOut = stock <= 0;
