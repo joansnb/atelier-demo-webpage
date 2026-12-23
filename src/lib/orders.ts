@@ -1,6 +1,8 @@
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import type Stripe from "stripe";
 import { db } from "@/db";
+import { brokenConstraint } from "@/db/errors";
 import {
   orderItems,
   orders,
@@ -9,6 +11,7 @@ import {
   type ShippingAddress,
 } from "@/db/schema";
 import type { BagLine } from "@/lib/bag";
+import { catalogTag } from "@/lib/catalog";
 import { env } from "@/lib/env";
 import { stripe } from "@/lib/stripe";
 
@@ -97,15 +100,6 @@ export async function getOrderItems(orderId: string) {
     .orderBy(asc(orderItems.id));
 }
 
-/** The database's name for the rule that a query broke, if it broke one. */
-function brokenConstraint(error: unknown): string | undefined {
-  if (!(error instanceof Error)) return undefined;
-  if ("constraint" in error && typeof error.constraint === "string") {
-    return error.constraint;
-  }
-  return brokenConstraint(error.cause);
-}
-
 /**
  * Creates a pending order and takes its stock in one transaction. Returns null,
  * with nothing changed, if any piece is no longer available.
@@ -150,10 +144,20 @@ async function reserveOrder(lines: BagLine[], userId: string | null) {
     }
     throw error;
   }
+  refreshStore();
   return id;
 }
 
-/** Ends an unpaid order and returns its stock, in one statement. */
+/**
+ * Makes the store's cached pages read stock again. Call it after an order has
+ * taken or returned stock, or they can say "Sold out" for up to an hour more.
+ */
+const refreshStore = () => revalidateTag(catalogTag, { expire: 0 });
+
+/**
+ * Ends an unpaid order and returns its stock, in one statement. Call
+ * refreshStore once it has been saved.
+ */
 const releaseQuery = (
   id: string,
   status: "expired" | "failed",
@@ -224,6 +228,7 @@ export async function startOrder(
   } catch (error) {
     // Nobody received the link to pay, so the stock can go back now.
     await releaseQuery(orderId, "expired", ["pending"]);
+    refreshStore();
     throw error;
   }
 }
@@ -334,6 +339,12 @@ export async function applySession(
 
   const updated = await getOrder(orderId);
   if (
+    updated?.paymentStatus !== order.paymentStatus &&
+    (updated?.paymentStatus === "expired" || updated?.paymentStatus === "failed")
+  ) {
+    refreshStore();
+  }
+  if (
     session.status === "complete" &&
     session.payment_status !== "unpaid" &&
     updated?.paymentStatus !== "paid"
@@ -362,6 +373,7 @@ export async function cancelOrder(order: Order) {
   if (!order.stripeSessionId) {
     // The payment page was never shown to anyone.
     await releaseQuery(order.id, "expired", ["pending"]);
+    refreshStore();
     return (await getOrder(order.id)) ?? order;
   }
 

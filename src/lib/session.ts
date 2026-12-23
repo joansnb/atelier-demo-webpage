@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -33,4 +34,16 @@ export async function requireAdmin(path: string) {
   const user = await requireUser(path);
   if (user.role !== "admin") notFound();
   return user;
+}
+
+/**
+ * Metadata for an admin page. Only admins see its title. This isn't a check:
+ * the page must still call requireAdmin.
+ */
+export async function adminMetadata(title: string): Promise<Metadata> {
+  const session = await getSession();
+  return {
+    title:
+      session?.user.role === "admin" ? `${title} | Atelier admin` : "Atelier",
+  };
 }

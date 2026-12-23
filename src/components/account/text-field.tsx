@@ -65,15 +65,26 @@ export function TextField({
           </button>
         )}
       </div>
-      {note && (
-        <p
-          id={`${id}-note`}
-          className={`mt-2 flex gap-2 text-sm ${error ? "font-medium" : "text-muted"}`}
-        >
-          {error && <Icon name="alert" />}
-          {note}
-        </p>
-      )}
+      <FieldNote id={`${id}-note`} hint={hint} error={error} />
     </div>
+  );
+}
+
+/** The hint under a field, or its error if it has one. */
+export function FieldNote({
+  id,
+  hint,
+  error,
+}: Pick<TextFieldProps, "hint" | "error"> & { id: string }) {
+  const note = error ?? hint;
+  if (!note) return null;
+  return (
+    <p
+      id={id}
+      className={`mt-2 flex gap-2 text-sm ${error ? "font-medium" : "text-muted"}`}
+    >
+      {error && <Icon name="alert" />}
+      {note}
+    </p>
   );
 }

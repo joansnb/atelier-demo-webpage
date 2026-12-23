@@ -2,7 +2,7 @@
 
 Demo storefront for a premium fashion store. The homepage has a full-screen hero, category tiles, featured collections, new arrivals, a campaign image, a product spotlight and a services section, and it adapts to phones, tablets and desktops.
 
-Product pages show large photos, price, category, stock state and related products. Collection pages list the new arrivals and the products in each category. Search finds products by name, category, color or material. Customers can create an account, sign in, see their orders and account information and change their name, and admins have a protected area with no tools in it yet. Anyone can fill a shopping bag, with or without an account; it stays in that browser for 30 days. Checkout uses Stripe's hosted payment page, in euros, with shipping to Spain only. Products, prices and copy are sample content.
+Product pages show large photos, price, category, stock state and related products. Collection pages list the new arrivals and the products in each category. Search finds products by name, category, color or material. Customers can create an account, sign in, see their orders and account information and change their name, and admins have a protected area where they can create and edit products, find low or sold-out ones and change their stock. Its pages for categories and orders have no tools in them yet. Anyone can fill a shopping bag, with or without an account; it stays in that browser for 30 days. Checkout uses Stripe's hosted payment page, in euros, with shipping to Spain only. Products, prices and copy are sample content.
 
 Built with Next.js (App Router), TypeScript and Tailwind CSS. Products, categories and stock are stored in Neon Postgres and read with Drizzle ORM. Better Auth handles accounts and sessions, stored in the same database.
 
@@ -51,8 +51,10 @@ Checkout reserves stock for about 30 minutes. Unpaid orders give it back when St
 | Path | Purpose |
 | --- | --- |
 | `src/app` | Routes, including the Better Auth handler at `/api/auth/*` |
-| `src/components` | Storefront components: `site` (header, menu, footer), `home` (homepage sections), `product` (product page sections), `bag`, `search` and `account` (sign-in forms and account controls) |
-| `src/lib/catalog.ts` | Product and category queries used by the pages |
+| `src/components` | Storefront components: `site` (header, menu, footer), `home` (homepage sections), `product` (product page sections), `bag`, `search`, `account` (sign-in forms and account controls) and `admin` (admin navigation and forms) |
+| `src/lib/catalog.ts` | Cached product and category queries used by the store's pages |
+| `src/lib/admin-catalog.ts` | Uncached product queries and changes for the admin pages |
+| `src/lib/product-input.ts` | Validation of what admins enter for a product |
 | `src/lib/bag.ts` | Shopping bag: cookie, stock limits and subtotal |
 | `src/lib/orders.ts` | Orders: stock reservation, Stripe sessions and payment status |
 | `src/lib/checkout.ts` | Connects the browser's bag and order cookies to its order |
@@ -69,7 +71,7 @@ Checkout reserves stock for about 30 minutes. Unpaid orders give it back when St
 
 ## Scripts
 
-`dev`, `build`, `start`, `lint`, `typecheck`, `db:generate`, `db:migrate`, `db:seed`, `db:studio`, `auth:make-admin`
+`dev`, `build`, `start`, `lint`, `typecheck`, `test`, `db:generate`, `db:migrate`, `db:seed`, `db:studio`, `auth:make-admin`
 
 ## Not set up yet
 

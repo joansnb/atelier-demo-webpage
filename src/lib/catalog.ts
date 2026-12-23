@@ -9,12 +9,15 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { categories, products } from "@/db/schema";
 
 // Storefront reads. Results, including stock, can be a few minutes old, so
 // anything that sells a product must read its stock from the database instead.
+
+/** On every read here. Admin changes expire it, so the store shows them at once. */
+export const catalogTag = "catalog";
 
 const productFields = {
   id: products.id,
@@ -46,6 +49,7 @@ export type Product = Awaited<ReturnType<typeof selectProducts>>[number];
 export async function getCategoryTiles() {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   const rows = await db
     .select({
@@ -62,6 +66,7 @@ export async function getCategoryTiles() {
 export async function getCategory(slug: string) {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   const [category] = await db
     .select({ id: categories.id, name: categories.name })
@@ -74,6 +79,7 @@ export async function getCategory(slug: string) {
 export async function getCategorySlugs() {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   return db.select({ slug: categories.slug }).from(categories);
 }
@@ -82,6 +88,7 @@ export async function getCategorySlugs() {
 export async function getCategoryProducts(categoryId: number) {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   return selectProducts()
     .where(eq(products.categoryId, categoryId))
@@ -91,6 +98,7 @@ export async function getCategoryProducts(categoryId: number) {
 export async function getNewArrivals(count = 8) {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   return selectProducts()
     .orderBy(desc(products.createdAt), desc(products.id))
@@ -100,6 +108,7 @@ export async function getNewArrivals(count = 8) {
 export async function getProduct(slug: string): Promise<Product | null> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   const [product] = await selectProducts()
     .where(eq(products.slug, slug))
@@ -110,6 +119,7 @@ export async function getProduct(slug: string): Promise<Product | null> {
 export async function getProductSlugs() {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   return db.select({ slug: products.slug }).from(products);
 }
@@ -128,6 +138,7 @@ export async function searchProducts(query: string) {
 async function findProducts(words: string[]) {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   // The description is left out: it mentions other items to wear with a piece.
   const text = sql`(
@@ -176,6 +187,7 @@ export async function getRelatedProducts(
 ) {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
 
   return selectProducts()
     .where(ne(products.slug, slug))
