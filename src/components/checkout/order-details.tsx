@@ -5,22 +5,16 @@ import { formatOrderDate, formatPrice } from "@/lib/format";
 import type { getOrder, getOrderItems } from "@/lib/orders";
 import { OrderTotals } from "./order-totals";
 
-export const orderLayout =
-  "mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]";
-
 type OrderDetailsProps = {
   order: NonNullable<Awaited<ReturnType<typeof getOrder>>>;
-  items: Awaited<ReturnType<typeof getOrderItems>>;
-  /** Keeps the summary below the pieces, for narrow columns. */
-  stacked?: boolean;
-};
+  items: Awaited<ReturnType<typeof getOrderItems>>;};
 
 /** What was ordered, as it was when the customer checked out. */
-export function OrderDetails({ order, items, stacked }: OrderDetailsProps) {
+export function OrderDetails({ order, items }:OrderDetailsProps) {
   const { shippingAddress: address } = order;
 
   return (
-    <div className={stacked ? "mt-10 grid gap-y-10" : orderLayout}>
+    <div className="mt-10 grid gap-y-10">
       <section aria-labelledby="pieces-title">
         <h2 id="pieces-title" className="text-base font-medium">
           Your pieces

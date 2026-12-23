@@ -46,7 +46,6 @@ async function Order({ params }: Pick<Props, "params">) {
       <OrderDetails
         order={order}
         items={await getOrderItems(order.id)}
-        stacked
       />
     </>
   );
