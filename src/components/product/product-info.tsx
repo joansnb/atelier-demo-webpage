@@ -32,6 +32,14 @@ export function ProductInfo({ product }: { product: Product }) {
       </div>
       <div className="mt-6">
         <AddToBag productId={id} soldOut={stock === 0} />
+        {stock === 0 && (
+          <Link
+            href={`/collections/${category.slug}`}
+            className="text-link mt-3 inline-block py-1 text-sm font-medium"
+          >
+            See more from {category.name}
+          </Link>
+        )}
       </div>
       <p className="mt-8 max-w-md text-base leading-relaxed">{description}</p>
       <h2 className="mt-8 text-sm font-medium">Details</h2>

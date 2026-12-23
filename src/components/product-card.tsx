@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PhotoFill } from "@/components/photo-fill";
+import { LOW_STOCK, StockStatus } from "@/components/product/stock-status";
 import type { Product } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 
@@ -20,19 +21,23 @@ export function ProductCard({
 }: ProductCardProps) {
   const { slug, name, detail, priceCents, stock, photos } = product;
   const [photo, alternate] = photos;
-  const label = stock === 0 ? "Sold out" : product.label;
+  const soldOut = stock === 0;
+  const label = soldOut ? "Sold out" : product.label;
 
   return (
     <Link href={`/products/${slug}`} className="group block">
       <div className="relative aspect-3/4 overflow-hidden bg-surface">
-        <PhotoFill photo={photo} sizes={sizes} preload={preload} />
-        {alternate && (
-          <PhotoFill
-            photo={{ ...alternate, alt: "" }}
-            sizes={sizes}
-            className="object-cover opacity-0 transition-opacity duration-500 group-focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
-          />
-        )}
+        {/* Faded like a sold-out piece in the bag. The label stays solid. */}
+        <div className={`absolute inset-0 ${soldOut ? "opacity-50" : ""}`}>
+          <PhotoFill photo={photo} sizes={sizes} preload={preload} />
+          {alternate && (
+            <PhotoFill
+              photo={{ ...alternate, alt: "" }}
+              sizes={sizes}
+              className="object-cover opacity-0 transition-opacity duration-500 group-focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
+            />
+          )}
+        </div>
         {label && (
           <span className="absolute top-3 left-3 bg-white px-2 py-1 text-xs font-medium">
             {label}
@@ -44,7 +49,15 @@ export function ProductCard({
           {name}
         </Heading>
         <p className="text-muted">{detail}</p>
-        <p className="mt-2 font-medium">{formatPrice(priceCents)}</p>
+        <p className={`mt-2 font-medium ${soldOut ? "text-muted" : ""}`}>
+          {formatPrice(priceCents)}
+        </p>
+        {/* Not on the photo, where the product's own label goes. */}
+        {!soldOut && stock <= LOW_STOCK && (
+          <div className="mt-1">
+            <StockStatus stock={stock} />
+          </div>
+        )}
       </div>
     </Link>
   );
